@@ -1,0 +1,138 @@
+{
+  "reference_rtol": 0.0005,
+  "reference_atol": 5e-05,
+  "tokens_equal": true,
+  "image_err": {
+    "max_abs": 3.5762786865234375e-07,
+    "mean_abs": 6.008715303096324e-08,
+    "max_rel": 0.007604321464896202,
+    "min_cos": 0.9999998807907104
+  },
+  "text_err": {
+    "max_abs": 2.6263296604156494e-07,
+    "mean_abs": 4.354195937139593e-08,
+    "max_rel": 0.005524804349988699,
+    "min_cos": 0.9999998807907104
+  },
+  "loss": 1.2921942248535493e-05,
+  "logit_scale": 100.0,
+  "diag_min": 0.7432066202163696,
+  "diag_max": 0.811886191368103,
+  "diag_mean": 0.7821885347366333,
+  "off_min": 0.42155513167381287,
+  "off_max": 0.67894446849823,
+  "off_mean": 0.5475196838378906,
+  "top1_text_to_image": 5,
+  "top1_image_to_text": 5,
+  "margins": [
+    {
+      "index": 1,
+      "article_id": "n24_01dd13ff-83c5-58ce-a321-018c6ae986e5",
+      "topic": "arts_culture",
+      "diag": 0.7769128084182739,
+      "row_margin": 0.10085654258728027,
+      "col_margin": 0.11657792329788208,
+      "tokens": 52,
+      "eot": 51
+    },
+    {
+      "index": 2,
+      "article_id": "n24_0001e992-dc11-5150-88f8-950f63d314c1",
+      "topic": "food",
+      "diag": 0.7937793135643005,
+      "row_margin": 0.21682292222976685,
+      "col_margin": 0.18676131963729858,
+      "tokens": 46,
+      "eot": 45
+    },
+    {
+      "index": 3,
+      "article_id": "n24_00bce0e8-553b-5136-ac37-6ee9b80a5d11",
+      "topic": "health_science",
+      "diag": 0.7799065113067627,
+      "row_margin": 0.16115814447402954,
+      "col_margin": 0.19657689332962036,
+      "tokens": 25,
+      "eot": 24
+    },
+    {
+      "index": 4,
+      "article_id": "n24_004e0475-5158-5a31-b045-b22dd52f5fbd",
+      "topic": "homes_lifestyle",
+      "diag": 0.7432066202163696,
+      "row_margin": 0.14129024744033813,
+      "col_margin": 0.10616469383239746,
+      "tokens": 24,
+      "eot": 23
+    },
+    {
+      "index": 5,
+      "article_id": "n24_0765c4df-9090-5263-89d6-609b7c035f9d",
+      "topic": "society_economy",
+      "diag": 0.7797075510025024,
+      "row_margin": 0.15590184926986694,
+      "col_margin": 0.20331120491027832,
+      "tokens": 31,
+      "eot": 30
+    },
+    {
+      "index": 6,
+      "article_id": "n24_0008f3ae-3f53-53e7-8439-163c0024c186",
+      "topic": "sports",
+      "diag": 0.7936141490936279,
+      "row_margin": 0.2384345531463623,
+      "col_margin": 0.2085094451904297,
+      "tokens": 52,
+      "eot": 51
+    },
+    {
+      "index": 7,
+      "article_id": "n24_013f8125-c120-525a-89c1-e12d6ae07bc6",
+      "topic": "technology_transport",
+      "diag": 0.7898820638656616,
+      "row_margin": 0.18286406993865967,
+      "col_margin": 0.2212795615196228,
+      "tokens": 38,
+      "eot": 37
+    },
+    {
+      "index": 8,
+      "article_id": "n24_017ea726-ccc3-5ace-840d-11dac408bbea",
+      "topic": "travel",
+      "diag": 0.811886191368103,
+      "row_margin": 0.22520387172698975,
+      "col_margin": 0.18808048963546753,
+      "tokens": 28,
+      "eot": 27
+    },
+    {
+      "index": 9,
+      "article_id": "n24_020d509f-5f3d-5715-8d16-acafa9d4a034",
+      "topic": "arts_culture",
+      "diag": 0.7778440117835999,
+      "row_margin": 0.15394312143325806,
+      "col_margin": 0.09889954328536987,
+      "tokens": 39,
+      "eot": 38
+    },
+    {
+      "index": 10,
+      "article_id": "n24_03abf0c4-9202-55fc-abf2-2e2f3427b322",
+      "topic": "arts_culture",
+      "diag": 0.7751466631889343,
+      "row_margin": 0.09620219469070435,
+      "col_margin": 0.09909039735794067,
+      "tokens": 45,
+      "eot": 44
+    }
+  ],
+  "timing": {
+    "load_s": 0.48,
+    "encode_10_images_s": 5.12,
+    "encode_10_texts_s": 5.12
+  },
+  "env": {
+    "python": "3.14.6",
+    "numpy": "2.4.6"
+  }
+}

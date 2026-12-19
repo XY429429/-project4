@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.vscode/
+.ipynb_checkpoints/
+
+# Course-provided large files (obtain from the course package).
+# The demo_data/ copies stay in Git: they are small and needed by test.py --check.
+/openclip.npz
+/data.csv
+
+# OS
+.DS_Store
+Thumbs.db
+
+# LaTeX build artifacts (main.pdf, main.tex, figures/ and the Overleaf zip are kept)
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
+report/*.xdv

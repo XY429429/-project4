@@ -1,0 +1,332 @@
+% ============================================================
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+%  Adapted for Project 4: NumPy 图文编码与检索（OpenCLIP ViT-B/32）
+%  Compile with XeLaTeX (Overleaf: Menu -> Compiler -> XeLaTeX)
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\IfFontExistsTF{Noto Serif CJK SC}{
+  \setCJKmainfont{Noto Serif CJK SC}
+}{
+  \setCJKmainfont{SimSun}
+}
+
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{verbatim}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=red!70!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+
+\captionsetup{font=footnotesize,labelfont=bf,skip=3pt}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{4pt plus 2pt minus 2pt}
+\setlength{\floatsep}{3pt plus 1pt minus 1pt}
+\setlength{\intextsep}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{3pt plus 1pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-2.4ex \@plus -0.8ex \@minus -.2ex}{1.0ex \@plus .2ex}%
+  {\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.9ex \@plus -0.6ex \@minus -.2ex}{0.5ex \@plus .1ex}%
+  {\normalfont\large\bfseries}}
+\makeatother
+
+% Allow the full-width architecture figure to sit at the top of a page.
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.80}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
+% Red = parts implemented by the student (submission requirement).
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+\newcommand{\mine}[1]{\textcolor{red}{#1}}
+\newcommand{\repourl}{https://github.com/XY429429/-project4}
+
+\lstdefinestyle{code}{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!55!black}\bfseries,
+  commentstyle=\color{gray!80!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=6pt,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!45},
+  backgroundcolor=\color{gray!6},
+  columns=fullflexible,
+  aboveskip=3pt,
+  belowskip=3pt,
+}
+\lstdefinestyle{shell}{
+  basicstyle=\ttfamily\footnotesize,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!45},
+  backgroundcolor=\color{gray!6},
+  columns=fullflexible,
+  aboveskip=2pt,
+  belowskip=2pt,
+}
+
+% ============================================================
+%                      文档开始
+% ============================================================
+
+\begin{document}
+\sloppy
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验 \ 报 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python 程序设计}}}\\[0.5cm]
+    {\Large
+    \noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+    \underline{\makebox[8cm][c]{项目 4：NumPy 图文编码与检索}}}\\[0.5cm]
+    {\Large
+    \noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+    \underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+    {\Large
+    \noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+    \underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+    {\Large
+    \noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+    \underline{\makebox[8cm][c]{樊超}}}\\[0.5cm]
+    {\Large
+    \noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+    \underline{\makebox[3cm][c]{谢宇}}
+    \hspace{0.5cm}
+    \textbf{学号}
+    \underline{\makebox[3cm][c]{2025681026}}}\\[0.5cm]
+    {\Large
+    \noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+    \underline{\makebox[8cm][c]{2026 年 12 月 19 日}}}\\[0.5cm]
+    {\Large
+    \noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+    \underline{\makebox[8cm][c]{2026 年 12 月 19 日}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文部分（少于 5 页）
+% ============================================================
+
+\section{Objectives}
+
+Complete the NumPy-only inference stack of a fine-tuned OpenCLIP ViT-B/32 dual encoder: an image $[B,3,224,224]$ and a caption-plus-headline $[B,77]$ must each map to a unit-length 512-d vector in one shared space. I filled the 45 blank steps TODO-01 to TODO-09 in \texttt{image\_encoder.py}, \texttt{text\_encoder.py} and \texttt{clip.py} (NumPy, Pillow, standard library only). \texttt{test.py --check} requires tokens identical to the teacher reference, both embeddings within $\text{rtol}=5\times10^{-4}$, $\text{atol}=5\times10^{-5}$, a finite loss and 10/10 curated retrievals. Code and report: \href{\repourl}{\texttt{\repourl}}.
+
+\section{Overview}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Image tower (ViT-B/32, 87.8M parameters).} \texttt{PreprocessImage} resizes the shortest edge to 224, center-crops and normalizes to $[B,3,224,224]$. Since $224=7\times32$, the image becomes 49 patches of $32\times32$, each projected to 768 features, plus CLS and positions $\to[B,50,768]$. Twelve bidirectional Pre-LN blocks (width 768, 12 heads, $d=64$) update the tokens; CLS $\to$ post-LN $\to$ $768\to512$ $\to$ L2 norm.
+    \item \textbf{Text tower (63.4M parameters including embedding).} \texttt{PreprocessText} cleans, applies the original 49,408-token byte-level BPE with SOT/EOT and pads or truncates to 77. Embeddings plus positions give $[B,77,512]$; twelve \emph{causal} blocks (width 512, 8 heads); the state at the first EOT (49407) $\to$ $512\to512$ projection $\to$ L2 norm.
+    \item \textbf{Shared space.} Unit vectors give $S=IT^{\top}\in\mathbb{R}^{N\times M}$ (cosine); the symmetric InfoNCE loss compares the $B\times B$ matrix with its diagonal; retrieval ranks rows or columns of $S$.
+\end{enumerate}
+
+Figure~\ref{fig:arch} shows the pipeline: \red{red = implemented by me (TODO-01 to TODO-09)}, grey = course-provided, blue = tensors.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.87\linewidth]{figures/architecture.pdf}
+    \caption{OpenCLIP ViT-B/32 dual encoder in pure NumPy: (a) image and text towers; (b) one Pre-LN Transformer block ($\times12$ per tower); (c) shared space. \red{Red: implemented by me (TODO-01 to TODO-09)}; grey: course-provided; blue: tensors. All arrays are float32; \texttt{in\_proj}/\texttt{c\_fc}/\texttt{c\_proj}/\texttt{out\_proj} are $[\text{out},\text{in}]$ (used as $W^{\top}$); \texttt{visual.proj} and \texttt{text\_projection} are $[\text{in},\text{out}]$.}
+    \label{fig:arch}
+\end{figure}
+
+\section{Implementations}
+
+The code follows Figure~\ref{fig:arch}; the notes below cover the details that are easy to get wrong.
+
+\subsection{Patchify, patch projection and weight layout (TODO-01, 05, 06)}
+
+\texttt{patchify} is not a plain reshape: $224$ is split into a $7\times7$ grid of $32\times32$ patches, then grid axes are moved in front of pixel axes.
+\begin{lstlisting}[style=code,language=Python]
+batch = images.shape[0]
+patches = images.reshape(batch, 3, 7, 32, 7, 32)   # [B, C, 7, 32, 7, 32]
+patches = patches.transpose(0, 2, 4, 1, 3, 5)       # [B, 7, 7, C, 32, 32]
+return patches.reshape(batch, 49, 3072)             # 49 patches, each (C, 32, 32)
+\end{lstlisting}
+Row-major patches with inner order $(C,32,32)$ match the original stride-32 convolution, so it becomes the bias-free map \texttt{patches @ patch\_weight.T} ($[768,3072]$). CLS is prepended as token 0 and \texttt{position}[50,768] is broadcast-added. After 12 blocks with \texttt{causal=False}, \texttt{x[:,0]} is post-normalized, multiplied by \texttt{visual.proj}[768,512] \emph{without} transpose (already $[\text{in},\text{out}]$, unlike \texttt{nn.Linear} weights $[\text{out},\text{in}]$ used as $W^{\top}$) and L2-normalized (clamp $10^{-12}$).
+
+\mine{本人实现 TODO-01、05、06：patch 分块与轴变换、无偏置 patch 投影、CLS 拼接与位置编码、CLS 池化、post-LayerNorm、投影与 L2 单位化。}
+
+\subsection{Multi-head self-attention and the Pre-LN block (TODO-02, 03, 04)}
+
+For $x\in\mathbb{R}^{B\times L\times D}$, one fused projection gives $Q,K,V=\mathrm{split}_3(xW_{qkv}^{\top}+b_{qkv})$ with $W_{qkv}\in\mathbb{R}^{3D\times D}$; \texttt{split\_heads} maps $[B,L,D]\to[B,H,L,64]$ so each head attends independently:
+\[
+\text{scores}=\frac{QK^{\top}}{\sqrt{64}}\in\mathbb{R}^{B\times H\times L\times L},\qquad
+P_{ij}=\frac{e^{s_{ij}-m_i}}{\sum_{k}e^{s_{ik}-m_i}},\qquad
+\mathrm{ctx}=PV\in\mathbb{R}^{B\times H\times L\times 64}.
+\]
+The given causal lines set $s_{ij}=-10^{9}$ for $j>i$, which become exact zeros after subtracting the row max; heads are merged by the inverse transpose/reshape and mixed by \texttt{out\_proj}. The Pre-LN block computes $x\leftarrow x+\mathrm{Attn}(\mathrm{LN}_1(x))$ and $x\leftarrow x+\mathrm{GELU}(\mathrm{LN}_2(x)W_1^{\top}+b_1)W_2^{\top}+b_2$; LayerNorm, erf-GELU and mask lines are provided; one block class serves both towers via \texttt{causal}.
+
+\mine{本人实现 TODO-02、03、04：多头拆分、Q/K/V 投影、缩放点积、稳定 softmax、加权求和、合并多头、输出投影、两条残差与 MLP。}
+
+\subsection{Text tower: causal encoding and EOT pooling (TODO-07)}
+
+This checkpoint has no padding-key mask, so the causal mask alone shields the EOT state from trailing PAD$=0$ (position $i$ sees keys $0\ldots i$). After \texttt{ln\_final}, a loop finds each row's first EOT$=49407$ (appended, or forced into slot 76 on overflow); the $B$ states are stacked, multiplied by \texttt{text\_projection}[512,512] and L2-normalized (provided).
+
+\mine{本人实现 TODO-07：12 层因果编码、EOT 位置查找与池化、文本投影。}
+
+\subsection{Similarity and symmetric contrastive loss (TODO-08, 09)}
+
+Unit vectors make $S=IT^{\top}$ a cosine matrix, and logits are $L=S\cdot e^{\text{logit\_scale}}$ with the learned \texttt{logit\_scale} $=\ln100$ (scale 100). Both \texttt{logits} (image$\to$text rows) and \texttt{logits}$^{\top}$ (text$\to$image rows) are $B$-way classifications whose correct class in row $i$ is column $i$:
+\begin{gather*}
+m_i=\max_j L_{ij},\qquad
+\ell_i=\log\sum_{j=1}^{B}e^{L_{ij}-m_i}-(L_{ii}-m_i),\\
+\mathcal{L}=\tfrac12\Big(\tfrac1B\sum_i\ell_i(\text{logits})+\tfrac1B\sum_i\ell_i(\text{logits}^{\top})\Big).
+\end{gather*}
+The row-max shift prevents overflow; the denominator is \texttt{np.exp(shifted).sum(axis=1)}; each row loss uses \texttt{math.log} on Python floats; the mean of both directions is returned as a Python \texttt{float}.
+
+\mine{本人实现 TODO-08、09：相似度矩阵 $S=IT^{\top}$ 与对称对比损失的全部步骤（逆温度缩放、双向行最大值平移、log-sum-exp、双向平均）。}
+
+\section{Results}
+
+On CPU (Python 3.14.6, NumPy 2.4.6, float32) the full check takes about 11\,s (0.48\,s load, 0.50\,s/image, 0.51\,s/text). Table~\ref{tab:checks} compares with the independent teacher FP32 reference and Figure~\ref{fig:results} shows the computed similarity matrix; the console reports \texttt{PASS: image/text embeddings agree with teacher FP32 reference}, \texttt{symmetric CLIP loss = 1.2921942248535493e-05} and \texttt{Passed 10/10 curated examples}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.85cm}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.15cm}@{}}
+\toprule
+\textbf{Check (\texttt{test.py --check})} & \textbf{Shape} & \textbf{Measured} & \textbf{Result} \\
+\midrule
+BPE tokens vs.\ reference & $[10,77]$ & exact equality & \red{PASS} \\
+Image embeddings & $[10,512]$ & max $3.58\times10^{-7}$, mean $6.0\times10^{-8}$ & \red{PASS} \\
+Text embeddings & $[10,512]$ & max $2.63\times10^{-7}$, mean $4.4\times10^{-8}$ & \red{PASS} \\
+Contrastive loss & scalar & $1.2922\times10^{-5}$ (finite, $\ge 0$) & \red{PASS} \\
+Text$\to$image retrieval & 5 queries & 5/5 Top-1 (expected article) & \red{PASS} \\
+Image$\to$text retrieval & 5 queries & 5/5 Top-1 (expected article) & \red{PASS} \\
+\bottomrule
+\end{tabularx}
+\caption{Numerical and retrieval checks (embedding tolerance atol $5\times10^{-5}$, rtol $5\times10^{-4}$; minimum cosine to reference $0.9999999$; output L2 norm $1.0$).}
+\label{tab:checks}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.72\linewidth]{figures/results.pdf}
+    \caption{(a) Cosine similarity $S=IT^{\top}$ of the ten demo pairs from my code; red frames mark matching pairs. (b) Matching score $S_{ii}$ (red) vs.\ best wrong candidate (grey) and margin. Diagonal $0.743$--$0.812$ (mean $0.782$); off-diagonal $0.422$--$0.679$ (mean $0.548$); smallest margin $+0.096$.}
+    \label{fig:results}
+\end{figure}
+
+\section{Discussion}
+
+\textbf{Why the loss is so small.} Matching pairs score $0.743$--$0.812$ while every wrong pair stays below $0.679$. Scaled by $100$, the correct logit beats its best competitor by $9.6$--$23.8$ in both directions, so the correct class has softmax probability $1-O(10^{-5})$ and the mean cross-entropy is $1.29\times10^{-5}$. The gallery is curated, so 10/10 checks correctness, not dataset accuracy.
+
+\textbf{Numerical agreement.} Maximum absolute deviation from the teacher embeddings is $3.58\times10^{-7}$ (image) and $2.63\times10^{-7}$ (text), about 140 times below the $5\times10^{-5}$ tolerance, with cosine similarity $\ge0.9999999$. A wrong axis order, transpose, mask direction or pooling position would amplify errors, so all 45 steps are exact. NumPy~2 detail: scaling by \texttt{math.sqrt(64)} (a Python float, a ``weak'' scalar under NEP~50) keeps arrays float32, whereas \texttt{np.sqrt} returns \texttt{np.float64} and promotes the chain to float64 --- a real bug in my Project~1.
+
+\textbf{Subtleties and limitations.} (1) \texttt{in\_proj}, \texttt{c\_fc}, \texttt{c\_proj} and \texttt{out\_proj} are $[\text{out},\text{in}]$, but \texttt{visual.proj} and \texttt{text\_projection} are $[\text{in},\text{out}]$. (2) Only the causal mask separates the EOT state from PAD tokens. (3) EOT is the largest token ID, so its first occurrence is unambiguous. (4) Only ten curated pairs are bundled, and \texttt{test.py} encodes one sample at a time ($\approx0.5$\,s/item with the Python-loop GELU); batching or vectorizing \texttt{erf} would speed up larger galleries.
+
+\section{Reproducibility and GitHub}
+
+\textbf{Repository:} \href{\repourl}{\texttt{\repourl}}. It holds the completed, commented \texttt{image\_encoder.py}, \texttt{text\_encoder.py} and \texttt{clip.py}, the course code and \texttt{demo\_data/}, \texttt{results/} (verification log, metrics, similarity matrix), \texttt{report/}, and a \texttt{README.md} with layout and expected outputs. To reproduce, clone the repo, copy the course-provided \texttt{openclip.npz} (613\,MB) into the root, and run:
+\begin{lstlisting}[style=shell]
+python -m pip install -r requirements.txt   # numpy>=1.24, Pillow>=10
+python -B test.py --check                   # reference + ten-case check
+\end{lstlisting}
+\texttt{openclip.npz} and the 20,000-row \texttt{data.csv} are excluded by \texttt{.gitignore} (GitHub rejects files over 100\,MB); the demo images, \texttt{cases.json}, \texttt{reference.npz} and all code needed to reproduce the results are included. The report compiles with XeLaTeX from \texttt{report/main.tex} and \texttt{report/figures/} (zip: \texttt{report/overleaf\_project.zip}).
+
+\subsection*{个人贡献（红色标注）}
+
+\noindent
+\mine{本人独立完成 TODO-01 至 TODO-09 全部 45 处实现（图像塔 patchify、多头注意力、Pre-LN 块、CLS 池化与投影；文本塔因果编码与 EOT 池化；相似度与对称对比损失），补充注释、绘制图~\ref{fig:arch}--\ref{fig:results}、撰写报告源码。} 课程提供的预处理、LayerNorm/GELU/因果掩码、权重与 \texttt{test.py} 保持原样。
+
+\newpage
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick]
+    ($(current page.north west)+(2cm,-3cm)$)
+    rectangle
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+\noindent \textbf{备注：}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+\end{document}
