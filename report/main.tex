@@ -1,7 +1,7 @@
 % ============================================================
 %  深圳大学实验报告模板（SZU Experiment Report Template）
-%  Adapted for Project 4: NumPy 图文编码与检索（OpenCLIP ViT-B/32）
-%  Compile with XeLaTeX (Overleaf: Menu -> Compiler -> XeLaTeX)
+%  项目 4：NumPy 图文编码与检索（OpenCLIP ViT-B/32）—— 中文版
+%  使用 XeLaTeX 编译（Overleaf：Menu -> Compiler -> XeLaTeX）
 % ============================================================
 
 \documentclass[a4paper,12pt]{article}
@@ -44,23 +44,15 @@
 
 \captionsetup{font=footnotesize,labelfont=bf,skip=3pt}
 \setlength{\parskip}{0pt}
-\setlength{\textfloatsep}{4pt plus 2pt minus 2pt}
-\setlength{\floatsep}{3pt plus 1pt minus 1pt}
-\setlength{\intextsep}{4pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{4pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
 \setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}
 \setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}
 \setlength{\abovedisplayshortskip}{2pt plus 1pt}
 \setlength{\belowdisplayshortskip}{3pt plus 1pt}
-\makeatletter
-\renewcommand\section{\@startsection{section}{1}{\z@}%
-  {-2.4ex \@plus -0.8ex \@minus -.2ex}{1.0ex \@plus .2ex}%
-  {\normalfont\Large\bfseries}}
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
-  {-1.9ex \@plus -0.6ex \@minus -.2ex}{0.5ex \@plus .1ex}%
-  {\normalfont\large\bfseries}}
-\makeatother
 
-% Allow the full-width architecture figure to sit at the top of a page.
+% 允许整页宽的结构图放在页面顶部
 \renewcommand{\topfraction}{0.95}
 \renewcommand{\bottomfraction}{0.85}
 \renewcommand{\textfraction}{0.06}
@@ -68,7 +60,7 @@
 \setcounter{topnumber}{3}
 \setcounter{totalnumber}{4}
 
-% Red = parts implemented by the student (submission requirement).
+% 红色 = 本人实现的部分（提交要求：Highlight Your Parts in RED）
 \newcommand{\red}[1]{\textcolor{red}{#1}}
 \newcommand{\mine}[1]{\textcolor{red}{#1}}
 \newcommand{\repourl}{https://github.com/XY429429/-project4}
@@ -97,9 +89,18 @@
   rulecolor=\color{gray!45},
   backgroundcolor=\color{gray!6},
   columns=fullflexible,
-  aboveskip=2pt,
-  belowskip=2pt,
+  aboveskip=3pt,
+  belowskip=3pt,
 }
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-2.4ex \@plus -0.8ex \@minus -.2ex}{1.0ex \@plus .2ex}%
+  {\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.8ex \@plus -0.6ex \@minus -.2ex}{0.5ex \@plus .1ex}%
+  {\normalfont\large\bfseries}}
+\makeatother
 
 % ============================================================
 %                      文档开始
@@ -152,77 +153,77 @@
 % 正文部分（少于 5 页）
 % ============================================================
 
-\section{Objectives}
+\section{实验目标}
 
-Complete the NumPy-only inference stack of a fine-tuned OpenCLIP ViT-B/32 dual encoder: an image $[B,3,224,224]$ and a caption-plus-headline $[B,77]$ must each map to a unit-length 512-d vector in one shared space. I filled the 45 blank steps TODO-01 to TODO-09 in \texttt{image\_encoder.py}, \texttt{text\_encoder.py} and \texttt{clip.py} (NumPy, Pillow, standard library only). \texttt{test.py --check} requires tokens identical to the teacher reference, both embeddings within $\text{rtol}=5\times10^{-4}$, $\text{atol}=5\times10^{-5}$, a finite loss and 10/10 curated retrievals. Code and report: \href{\repourl}{\texttt{\repourl}}.
+在只使用 NumPy、Pillow 与 Python 标准库（不依赖 PyTorch / OpenCLIP、GPU 或网络）的条件下，补全微调后 OpenCLIP ViT-B/32 图文双塔的推理链路：输入图像 $[B,3,224,224]$ 与“图注 + 标题”文本 $[B,77]$ 分别经图像塔与文本塔映射为同一共享空间中长度为 1 的 512 维向量。本人完成了 \texttt{image\_encoder.py}、\texttt{text\_encoder.py}、\texttt{clip.py} 中 9 组 TODO（TODO-01 至 TODO-09，共 45 处空位）。通过 \texttt{test.py --check} 的标准是：BPE tokens 与教师参考完全一致；图像、文本嵌入与教师 FP32 参考的误差在 $\text{rtol}=5\times10^{-4}$、$\text{atol}=5\times10^{-5}$ 之内；对称对比损失有限；10 个精选检索案例全部 Top-1 命中。代码与报告源码：\href{\repourl}{\texttt{\repourl}}。
 
-\section{Overview}
+\section{总体方案}
 
-\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
-    \item \textbf{Image tower (ViT-B/32, 87.8M parameters).} \texttt{PreprocessImage} resizes the shortest edge to 224, center-crops and normalizes to $[B,3,224,224]$. Since $224=7\times32$, the image becomes 49 patches of $32\times32$, each projected to 768 features, plus CLS and positions $\to[B,50,768]$. Twelve bidirectional Pre-LN blocks (width 768, 12 heads, $d=64$) update the tokens; CLS $\to$ post-LN $\to$ $768\to512$ $\to$ L2 norm.
-    \item \textbf{Text tower (63.4M parameters including embedding).} \texttt{PreprocessText} cleans, applies the original 49,408-token byte-level BPE with SOT/EOT and pads or truncates to 77. Embeddings plus positions give $[B,77,512]$; twelve \emph{causal} blocks (width 512, 8 heads); the state at the first EOT (49407) $\to$ $512\to512$ projection $\to$ L2 norm.
-    \item \textbf{Shared space.} Unit vectors give $S=IT^{\top}\in\mathbb{R}^{N\times M}$ (cosine); the symmetric InfoNCE loss compares the $B\times B$ matrix with its diagonal; retrieval ranks rows or columns of $S$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt,topsep=2pt]
+    \item \textbf{图像塔（ViT-B/32，8780 万参数）。} \texttt{PreprocessImage} 将短边缩放到 224、中心裁剪并按 CLIP 均值/标准差归一化，得到 $[B,3,224,224]$。由于 $224=7\times32$，图像被切成 49 个 $32\times32$ 的 patch，每个经线性投影得到 768 维特征，再拼接 CLS 与可学习位置编码，得到 $[B,50,768]$。12 个双向 Pre-LN Transformer 块（宽度 768，12 头，每头 64 维）处理 50 个 token；取 CLS 输出做 post-LayerNorm，投影 $768\to512$ 并 L2 归一化。
+    \item \textbf{文本塔（含词嵌入共 6343 万参数）。} \texttt{PreprocessText} 做文本清洗、原始 49,408 词表的字节级 BPE 分词（加 SOT/EOT）并截断或补齐到 77。词嵌入加位置编码得 $[B,77,512]$；12 个\emph{因果} Transformer 块（宽度 512，8 头）；取第一个 EOT（49407）位置的状态，投影 $512\to512$ 并 L2 归一化。
+    \item \textbf{共享空间。} 两塔输出均为单位向量，因此 $S=IT^{\top}\in\mathbb{R}^{N\times M}$ 即余弦相似度矩阵；训练目标是使 $B\times B$ 矩阵对角线相对非对角线最大的对称 InfoNCE 损失；检索时对 $S$ 的行或列做稳定排序取 Top-K。
 \end{enumerate}
 
-Figure~\ref{fig:arch} shows the pipeline: \red{red = implemented by me (TODO-01 to TODO-09)}, grey = course-provided, blue = tensors.
+图~\ref{fig:arch} 给出完整流程：\red{红色为本人实现的部分（TODO-01 至 TODO-09）}，灰色为课程提供，蓝色为张量。
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.87\linewidth]{figures/architecture.pdf}
-    \caption{OpenCLIP ViT-B/32 dual encoder in pure NumPy: (a) image and text towers; (b) one Pre-LN Transformer block ($\times12$ per tower); (c) shared space. \red{Red: implemented by me (TODO-01 to TODO-09)}; grey: course-provided; blue: tensors. All arrays are float32; \texttt{in\_proj}/\texttt{c\_fc}/\texttt{c\_proj}/\texttt{out\_proj} are $[\text{out},\text{in}]$ (used as $W^{\top}$); \texttt{visual.proj} and \texttt{text\_projection} are $[\text{in},\text{out}]$.}
+    \includegraphics[width=0.86\linewidth]{figures/architecture.pdf}
+    \caption{纯 NumPy 实现的 OpenCLIP ViT-B/32 双塔。(a) 图像塔（左）与文本塔（右）；(b) 单个 Pre-LN Transformer 块（每塔重复 12 次）；(c) 512 维共享空间中的相似度、排序与对称对比损失。\red{红色为本人实现的部分（TODO-01 至 TODO-09）}，灰色为课程提供，蓝色为张量。全部数组为 float32；\texttt{in\_proj}/\texttt{c\_fc}/\texttt{c\_proj}/\texttt{out\_proj} 的权重为 $[\text{out},\text{in}]$（前向用 $W^{\top}$），而 \texttt{visual.proj} 与 \texttt{text\_projection} 已是 $[\text{in},\text{out}]$。}
     \label{fig:arch}
 \end{figure}
 
-\section{Implementations}
+\section{具体实现}
 
-The code follows Figure~\ref{fig:arch}; the notes below cover the details that are easy to get wrong.
+代码结构与图~\ref{fig:arch} 一一对应，下面说明形状变换与权重布局中容易出错的细节。
 
-\subsection{Patchify, patch projection and weight layout (TODO-01, 05, 06)}
+\subsection{图像分块、投影与权重布局（TODO-01、05、06）}
 
-\texttt{patchify} is not a plain reshape: $224$ is split into a $7\times7$ grid of $32\times32$ patches, then grid axes are moved in front of pixel axes.
+\texttt{patchify} 不能简单 \texttt{reshape}：先把 224 拆成 $7\times7$ 个 $32\times32$ 的 patch，再把网格轴移到像素轴之前。
 \begin{lstlisting}[style=code,language=Python]
 batch = images.shape[0]
 patches = images.reshape(batch, 3, 7, 32, 7, 32)   # [B, C, 7, 32, 7, 32]
 patches = patches.transpose(0, 2, 4, 1, 3, 5)       # [B, 7, 7, C, 32, 32]
-return patches.reshape(batch, 49, 3072)             # 49 patches, each (C, 32, 32)
+return patches.reshape(batch, 49, 3072)             # 49 个 patch，每个 (C, 32, 32)
 \end{lstlisting}
-Row-major patches with inner order $(C,32,32)$ match the original stride-32 convolution, so it becomes the bias-free map \texttt{patches @ patch\_weight.T} ($[768,3072]$). CLS is prepended as token 0 and \texttt{position}[50,768] is broadcast-added. After 12 blocks with \texttt{causal=False}, \texttt{x[:,0]} is post-normalized, multiplied by \texttt{visual.proj}[768,512] \emph{without} transpose (already $[\text{in},\text{out}]$, unlike \texttt{nn.Linear} weights $[\text{out},\text{in}]$ used as $W^{\top}$) and L2-normalized (clamp $10^{-12}$).
+行优先的 patch 顺序与每个 patch 内部 $(C,32,32)$ 的排列，与原模型步长 32、核大小 32 的卷积输出顺序和权重布局一致，因此该卷积退化为无偏置的线性映射 \texttt{patches @ patch\_weight.T}（权重 $[768,3072]$）。\texttt{np.concatenate} 把 CLS 放到第 0 位，再广播加上 \texttt{position}[50,768]。经过 12 个 \texttt{causal=False} 的块（50 个 token 互相可见）后取 \texttt{x[:,0]}，依次做 post-LayerNorm、乘 \texttt{visual.proj}[768,512]（该张量已是 $[\text{in},\text{out}]$，不转置；而 \texttt{nn.Linear} 类权重为 $[\text{out},\text{in}]$，须用 $W^{\top}$）以及 L2 归一化（长度下限 $10^{-12}$）。
 
-\mine{本人实现 TODO-01、05、06：patch 分块与轴变换、无偏置 patch 投影、CLS 拼接与位置编码、CLS 池化、post-LayerNorm、投影与 L2 单位化。}
+\mine{本人实现了 TODO-01、05、06：patch 分块与轴变换、无偏置 patch 投影、CLS 拼接与位置编码、CLS 池化、post-LayerNorm、投影到 512 维及 L2 单位化。}
 
-\subsection{Multi-head self-attention and the Pre-LN block (TODO-02, 03, 04)}
+\subsection{多头自注意力与 Pre-LN 块（TODO-02、03、04）}
 
-For $x\in\mathbb{R}^{B\times L\times D}$, one fused projection gives $Q,K,V=\mathrm{split}_3(xW_{qkv}^{\top}+b_{qkv})$ with $W_{qkv}\in\mathbb{R}^{3D\times D}$; \texttt{split\_heads} maps $[B,L,D]\to[B,H,L,64]$ so each head attends independently:
+对 $x\in\mathbb{R}^{B\times L\times D}$，一次合并投影得到 $Q,K,V=\mathrm{split}_3(xW_{qkv}^{\top}+b_{qkv})$，其中 $W_{qkv}\in\mathbb{R}^{3D\times D}$；\texttt{split\_heads} 把 $[B,L,D]$ 变为 $[B,H,L,64]$，使每个头可独立并行计算：
 \[
 \text{scores}=\frac{QK^{\top}}{\sqrt{64}}\in\mathbb{R}^{B\times H\times L\times L},\qquad
 P_{ij}=\frac{e^{s_{ij}-m_i}}{\sum_{k}e^{s_{ik}-m_i}},\qquad
 \mathrm{ctx}=PV\in\mathbb{R}^{B\times H\times L\times 64}.
 \]
-The given causal lines set $s_{ij}=-10^{9}$ for $j>i$, which become exact zeros after subtracting the row max; heads are merged by the inverse transpose/reshape and mixed by \texttt{out\_proj}. The Pre-LN block computes $x\leftarrow x+\mathrm{Attn}(\mathrm{LN}_1(x))$ and $x\leftarrow x+\mathrm{GELU}(\mathrm{LN}_2(x)W_1^{\top}+b_1)W_2^{\top}+b_2$; LayerNorm, erf-GELU and mask lines are provided; one block class serves both towers via \texttt{causal}.
+课程给出的因果掩码在 softmax 之前把 $j>i$ 的 $s_{ij}$ 置为 $-10^{9}$，减行最大值后这些位置精确变为 0。各头按逆变换合并后由 \texttt{out\_proj} 混合。Pre-LN 块计算 $x\leftarrow x+\mathrm{Attn}(\mathrm{LN}_1(x))$ 与 $x\leftarrow x+\mathrm{GELU}(\mathrm{LN}_2(x)W_1^{\top}+b_1)W_2^{\top}+b_2$；LayerNorm、erf-GELU 与掩码行由课程提供，两塔通过 \texttt{causal} 开关复用同一个块类。
 
-\mine{本人实现 TODO-02、03、04：多头拆分、Q/K/V 投影、缩放点积、稳定 softmax、加权求和、合并多头、输出投影、两条残差与 MLP。}
+\mine{本人实现了 TODO-02、03、04：\texttt{split\_heads} 多头拆分、Q/K/V 投影、缩放点积、稳定 softmax、加权求和、合并多头、输出投影，以及 Transformer 块的两条残差和 MLP 两层线性变换。}
 
-\subsection{Text tower: causal encoding and EOT pooling (TODO-07)}
+\subsection{文本塔：因果编码与 EOT 池化（TODO-07）}
 
-This checkpoint has no padding-key mask, so the causal mask alone shields the EOT state from trailing PAD$=0$ (position $i$ sees keys $0\ldots i$). After \texttt{ln\_final}, a loop finds each row's first EOT$=49407$ (appended, or forced into slot 76 on overflow); the $B$ states are stacked, multiplied by \texttt{text\_projection}[512,512] and L2-normalized (provided).
+该检查点没有 padding-key mask，正是因果掩码使 EOT 状态不受右侧 PAD$=0$ 影响（位置 $i$ 只能看到 key $0\ldots i$）。经过 \texttt{ln\_final} 后，用基础循环找到每行第一个 EOT$=49407$（位于词序列之后；若 77 长度不够则被强制写入第 76 位）；把这 $B$ 个向量堆叠为 $[B,512]$，乘 \texttt{text\_projection}[512,512]，再用课程提供的步骤做 L2 归一化。
 
-\mine{本人实现 TODO-07：12 层因果编码、EOT 位置查找与池化、文本投影。}
+\mine{本人实现了 TODO-07：12 层因果编码调用、每行第一个 EOT 位置查找、EOT 池化向量堆叠以及 \texttt{text\_projection} 投影。}
 
-\subsection{Similarity and symmetric contrastive loss (TODO-08, 09)}
+\subsection{相似度与对称对比损失（TODO-08、09）}
 
-Unit vectors make $S=IT^{\top}$ a cosine matrix, and logits are $L=S\cdot e^{\text{logit\_scale}}$ with the learned \texttt{logit\_scale} $=\ln100$ (scale 100). Both \texttt{logits} (image$\to$text rows) and \texttt{logits}$^{\top}$ (text$\to$image rows) are $B$-way classifications whose correct class in row $i$ is column $i$:
+单位向量使 $S=IT^{\top}$ 成为余弦相似度矩阵；logits 为 $L=S\cdot e^{\text{logit\_scale}}$，本权重中 \texttt{logit\_scale} $=\ln100\approx4.605$，即缩放系数 100。\texttt{logits}（图像$\to$文本，按行）与 \texttt{logits}$^{\top}$（文本$\to$图像，按行）都视为 $B$ 分类问题，第 $i$ 行的正确类是第 $i$ 列：
 \begin{gather*}
 m_i=\max_j L_{ij},\qquad
 \ell_i=\log\sum_{j=1}^{B}e^{L_{ij}-m_i}-(L_{ii}-m_i),\\
 \mathcal{L}=\tfrac12\Big(\tfrac1B\sum_i\ell_i(\text{logits})+\tfrac1B\sum_i\ell_i(\text{logits}^{\top})\Big).
 \end{gather*}
-The row-max shift prevents overflow; the denominator is \texttt{np.exp(shifted).sum(axis=1)}; each row loss uses \texttt{math.log} on Python floats; the mean of both directions is returned as a Python \texttt{float}.
+减行最大值可防止指数溢出；分母用 \texttt{np.exp(shifted).sum(axis=1)} 计算；每行损失用标准库 \texttt{math.log} 作用于 Python float；两个方向的平均以 Python \texttt{float} 返回。
 
-\mine{本人实现 TODO-08、09：相似度矩阵 $S=IT^{\top}$ 与对称对比损失的全部步骤（逆温度缩放、双向行最大值平移、log-sum-exp、双向平均）。}
+\mine{本人实现了 TODO-08、09：相似度矩阵 $S=IT^{\top}$ 与对称对比损失的全部步骤（逆温度缩放、两个方向的行最大值平移、log-sum-exp、正确项损失与双向平均）。}
 
-\section{Results}
+\section{实验结果}
 
-On CPU (Python 3.14.6, NumPy 2.4.6, float32) the full check takes about 11\,s (0.48\,s load, 0.50\,s/image, 0.51\,s/text). Table~\ref{tab:checks} compares with the independent teacher FP32 reference and Figure~\ref{fig:results} shows the computed similarity matrix; the console reports \texttt{PASS: image/text embeddings agree with teacher FP32 reference}, \texttt{symmetric CLIP loss = 1.2921942248535493e-05} and \texttt{Passed 10/10 curated examples}.
+实验在 CPU 上完成（Python 3.14.6，NumPy 2.4.6，Pillow 12.3.0，全程 float32）。完整检查约 11 秒：加载权重 0.48 秒，每张图片约 0.50 秒，每条文本约 0.51 秒。表~\ref{tab:checks} 给出与独立教师 FP32 参考的比对结果，图~\ref{fig:results} 为程序算出的 $10\times10$ 相似度矩阵。控制台输出 \texttt{PASS: image/text embeddings agree with teacher FP32 reference}、\texttt{symmetric CLIP loss = 1.2921942248535493e-05} 和 \texttt{Passed 10/10 curated examples}；命令行还支持 \texttt{--text}、\texttt{--image}、\texttt{--output} 与交互模式。
 
 \begin{table}[t]
 \centering
@@ -231,48 +232,48 @@ On CPU (Python 3.14.6, NumPy 2.4.6, float32) the full check takes about 11\,s (0
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.85cm}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.15cm}@{}}
 \toprule
-\textbf{Check (\texttt{test.py --check})} & \textbf{Shape} & \textbf{Measured} & \textbf{Result} \\
+\textbf{检查项（\texttt{test.py --check}）} & \textbf{形状} & \textbf{实测} & \textbf{结果} \\
 \midrule
-BPE tokens vs.\ reference & $[10,77]$ & exact equality & \red{PASS} \\
-Image embeddings & $[10,512]$ & max $3.58\times10^{-7}$, mean $6.0\times10^{-8}$ & \red{PASS} \\
-Text embeddings & $[10,512]$ & max $2.63\times10^{-7}$, mean $4.4\times10^{-8}$ & \red{PASS} \\
-Contrastive loss & scalar & $1.2922\times10^{-5}$ (finite, $\ge 0$) & \red{PASS} \\
-Text$\to$image retrieval & 5 queries & 5/5 Top-1 (expected article) & \red{PASS} \\
-Image$\to$text retrieval & 5 queries & 5/5 Top-1 (expected article) & \red{PASS} \\
+BPE tokens 对参考 & $[10,77]$ & 完全相等 & \red{PASS} \\
+图像嵌入对参考 & $[10,512]$ & 最大 $3.58\times10^{-7}$，平均 $6.0\times10^{-8}$ & \red{PASS} \\
+文本嵌入对参考 & $[10,512]$ & 最大 $2.63\times10^{-7}$，平均 $4.4\times10^{-8}$ & \red{PASS} \\
+对比损失 & 标量 & $1.2922\times10^{-5}$（有限且 $\ge 0$） & \red{PASS} \\
+文搜图检索 & 5 个查询 & 5/5 Top-1（正确文章排第一） & \red{PASS} \\
+图搜文检索 & 5 个查询 & 5/5 Top-1（正确文章排第一） & \red{PASS} \\
 \bottomrule
 \end{tabularx}
-\caption{Numerical and retrieval checks (embedding tolerance atol $5\times10^{-5}$, rtol $5\times10^{-4}$; minimum cosine to reference $0.9999999$; output L2 norm $1.0$).}
+\caption{数值与检索检查（嵌入容差 atol $5\times10^{-5}$、rtol $5\times10^{-4}$；计算向量与参考的最小余弦 $0.9999999$；每行输出 L2 范数为 $1.0$）。}
 \label{tab:checks}
 \end{table}
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=0.72\linewidth]{figures/results.pdf}
-    \caption{(a) Cosine similarity $S=IT^{\top}$ of the ten demo pairs from my code; red frames mark matching pairs. (b) Matching score $S_{ii}$ (red) vs.\ best wrong candidate (grey) and margin. Diagonal $0.743$--$0.812$ (mean $0.782$); off-diagonal $0.422$--$0.679$ (mean $0.548$); smallest margin $+0.096$.}
+    \caption{(a) 本人代码算出的 10 对演示样本余弦相似度 $S=IT^{\top}$，红框标出正确配对；(b) 每对样本的正确配对得分 $S_{ii}$（红）与该对在任一方向上的最强错误候选（灰）及余量。对角线 $0.743$--$0.812$（均值 $0.782$），非对角线 $0.422$--$0.679$（均值 $0.548$），最小余量 $+0.096$。}
     \label{fig:results}
 \end{figure}
 
-\section{Discussion}
+\section{讨论}
 
-\textbf{Why the loss is so small.} Matching pairs score $0.743$--$0.812$ while every wrong pair stays below $0.679$. Scaled by $100$, the correct logit beats its best competitor by $9.6$--$23.8$ in both directions, so the correct class has softmax probability $1-O(10^{-5})$ and the mean cross-entropy is $1.29\times10^{-5}$. The gallery is curated, so 10/10 checks correctness, not dataset accuracy.
+\textbf{损失为什么这么小。} 正确配对得分 $0.743$--$0.812$，所有错误配对均低于 $0.679$。乘 100 后，两个方向上正确类的 logit 比最强竞争者高 $9.6$--$23.8$，正确类 softmax 概率为 $1-O(10^{-5})$，平均交叉熵仅 $1.29\times10^{-5}$。这说明微调后的编码器能近乎完美地区分这 10 对样本；由于样本集是精选的演示集，10/10 只说明实现正确，不能当作数据集准确率。
 
-\textbf{Numerical agreement.} Maximum absolute deviation from the teacher embeddings is $3.58\times10^{-7}$ (image) and $2.63\times10^{-7}$ (text), about 140 times below the $5\times10^{-5}$ tolerance, with cosine similarity $\ge0.9999999$. A wrong axis order, transpose, mask direction or pooling position would amplify errors, so all 45 steps are exact. NumPy~2 detail: scaling by \texttt{math.sqrt(64)} (a Python float, a ``weak'' scalar under NEP~50) keeps arrays float32, whereas \texttt{np.sqrt} returns \texttt{np.float64} and promotes the chain to float64 --- a real bug in my Project~1.
+\textbf{数值一致性。} 与教师嵌入的最大绝对偏差为 $3.58\times10^{-7}$（图像）和 $2.63\times10^{-7}$（文本），约为 $5\times10^{-5}$ 容差的 1/140，余弦相似度 $\ge0.9999999$。只要轴顺序、权重转置、掩码方向或池化位置有误，误差都会被放大，因此这足以说明 45 处实现都是精确的。一个 NumPy~2 细节：缩放时使用 \texttt{math.sqrt(64)}（Python float，NEP~50 下的“弱”标量）可保持 float32；若用 \texttt{np.sqrt} 会返回 \texttt{np.float64} 并把整条计算链提升为 float64——这是我在项目~1 中真实遇到过的 bug。
 
-\textbf{Subtleties and limitations.} (1) \texttt{in\_proj}, \texttt{c\_fc}, \texttt{c\_proj} and \texttt{out\_proj} are $[\text{out},\text{in}]$, but \texttt{visual.proj} and \texttt{text\_projection} are $[\text{in},\text{out}]$. (2) Only the causal mask separates the EOT state from PAD tokens. (3) EOT is the largest token ID, so its first occurrence is unambiguous. (4) Only ten curated pairs are bundled, and \texttt{test.py} encodes one sample at a time ($\approx0.5$\,s/item with the Python-loop GELU); batching or vectorizing \texttt{erf} would speed up larger galleries.
+\textbf{注意点与局限。} (1) \texttt{in\_proj}、\texttt{c\_fc}、\texttt{c\_proj}、\texttt{out\_proj} 为 $[\text{out},\text{in}]$，而 \texttt{visual.proj}、\texttt{text\_projection} 为 $[\text{in},\text{out}]$；(2) 只有因果掩码把 EOT 状态与 PAD 隔开；(3) EOT 是最大 token ID，第一次出现的位置无歧义；(4) 仓库只附 10 对精选样本，\texttt{test.py} 逐样本编码（Python 循环 GELU 约 0.5 秒/条），批处理或向量化 \texttt{erf} 可以加速更大图库的检索。
 
-\section{Reproducibility and GitHub}
+\section{复现说明与 GitHub}
 
-\textbf{Repository:} \href{\repourl}{\texttt{\repourl}}. It holds the completed, commented \texttt{image\_encoder.py}, \texttt{text\_encoder.py} and \texttt{clip.py}, the course code and \texttt{demo\_data/}, \texttt{results/} (verification log, metrics, similarity matrix), \texttt{report/}, and a \texttt{README.md} with layout and expected outputs. To reproduce, clone the repo, copy the course-provided \texttt{openclip.npz} (613\,MB) into the root, and run:
+\textbf{仓库地址：} \href{\repourl}{\texttt{\repourl}}。仓库包含补全并注释的 \texttt{image\_encoder.py}、\texttt{text\_encoder.py}、\texttt{clip.py}，课程提供的模块与 \texttt{demo\_data/}，\texttt{results/}（验证日志、指标、相似度矩阵），\texttt{report/}（本报告）以及说明目录结构与预期输出的 \texttt{README.md}。复现步骤：克隆仓库，把课程提供的 \texttt{openclip.npz}（613\,MB）复制到仓库根目录，然后运行：
 \begin{lstlisting}[style=shell]
 python -m pip install -r requirements.txt   # numpy>=1.24, Pillow>=10
-python -B test.py --check                   # reference + ten-case check
+python -B test.py --check                   # 与教师参考比对 + 十个精选案例
 \end{lstlisting}
-\texttt{openclip.npz} and the 20,000-row \texttt{data.csv} are excluded by \texttt{.gitignore} (GitHub rejects files over 100\,MB); the demo images, \texttt{cases.json}, \texttt{reference.npz} and all code needed to reproduce the results are included. The report compiles with XeLaTeX from \texttt{report/main.tex} and \texttt{report/figures/} (zip: \texttt{report/overleaf\_project.zip}).
+\texttt{openclip.npz} 与 20,000 行的 \texttt{data.csv} 属于课程附件，已由 \texttt{.gitignore} 排除（GitHub 拒绝超过 100\,MB 的文件）；复现所需的十张演示图片、\texttt{cases.json}、\texttt{reference.npz} 与全部代码均已包含。报告用 XeLaTeX 编译，源码为 \texttt{report/main.tex} 与 \texttt{report/figures/}（压缩包 \texttt{report/overleaf\_project.zip}）。
 
 \subsection*{个人贡献（红色标注）}
 
 \noindent
-\mine{本人独立完成 TODO-01 至 TODO-09 全部 45 处实现（图像塔 patchify、多头注意力、Pre-LN 块、CLS 池化与投影；文本塔因果编码与 EOT 池化；相似度与对称对比损失），补充注释、绘制图~\ref{fig:arch}--\ref{fig:results}、撰写报告源码。} 课程提供的预处理、LayerNorm/GELU/因果掩码、权重与 \texttt{test.py} 保持原样。
+\mine{本人独立完成 TODO-01 至 TODO-09 全部 45 处实现：图像塔 patchify、多头注意力、Pre-LN Transformer 块、CLS 池化与投影归一化；文本塔因果编码与 EOT 池化；相似度矩阵与对称对比损失；并为每一步补充说明性注释。} 本人还编写绘图脚本生成图~\ref{fig:arch}、图~\ref{fig:results}，完成全部数值与检索检查并撰写本报告源码。课程提供的预处理、LayerNorm/GELU、因果掩码、权重加载与 \texttt{test.py} 检查框架保持原样。
 
 \newpage
 
